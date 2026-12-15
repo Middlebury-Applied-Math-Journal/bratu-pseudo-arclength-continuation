@@ -16,8 +16,8 @@ residualJacob = @(z) [diag(-2 + h^2*z(end)*exp(z(1:end-1))) + diag(e,-1) + diag(
 u0 = zeros(m,1);
 sStep = .01;
 
-
-[Us, rs, bifPoint, numNewton, condNumber, diff] = pseudoArcContNonSym(0, u0, residualFunc, residualJacob, sStep, 1000, 30);
+%%
+[Us, rs, bifPoint, numNewton, condNumber, diff] = pseudoArcContNonSym(0, u0, residualFunc, residualJacob, sStep, 5000, 20);
 Us = [zeros(1,length(rs));Us;zeros(1,length(rs))];
 bifInd = find(rs == max(rs));
 numNewton(isnan(numNewton)) = [];
@@ -137,50 +137,6 @@ figure
 hold on
 plot(xMesh, abs(uExVals-Us(:,bifInd).'), 'o-', Linewidth=2, Color='#3d7a99')
 xlabel('x'); ylabel('|u_i-u(x_i)|'); title('Error in Solution Profile')
-%% Error Along Solution Branch when choosing analytical solution off r
-bifPointKnown = 3.513830719;
-uInf = max(Us);
-alphasGuess = acosh(exp(uInf/2));
-as = NaN(1,length(rs));
-as(1)=0;
-[~, maxInd] =  max(rs);
-
-for i=2:length(rs)
-    f = @(a) cosh(a) - 4*a/sqrt(2*rs(i));
-    df = @(a) sinh(a) - 4/sqrt(2*rs(i));
-    if i < maxInd
-        [aNewt, ~, ~] = newtonSolve(0, f, df, 1e-8, 200);
-        as(i) = aNewt;
-    else
-        [aNewt, ~, ~] = newtonSolve(5, f, df, 1e-8, 200);
-        as(i) = aNewt;
-    end
-    
-end
-
-figure
-hold on
-plot(max(Us), err, LineWidth=2)
-xlabel('||U||_\infty'); ylabel('Max Error');
-%%
-uInf = max(Us);
-[~, maxInd] =  max(rs);
-as = acosh(exp(uInf/2));
-uSols = NaN(size(Us));
-infError = zeros(length(rs),1);
-for i = 1:length(rs)
-    uSols(:,i) = 2*log(cosh(as(i))./cosh(as(i)*(1-2.*xMesh)));
-    err = (uSols(:,i) - Us(:,i));
-    infError(i) = max(abs(err));
-end
-
-figure; 
-set(axes, yscale='log')
-hold on
-plot(uInf(2:end), infError(2:end), LineWidth=2, Color = '#3d7a99')
-xline(uInf(maxInd), '--', LineWidth=2, Color = '#1a6321')
-xlabel('||u||_\infty'); ylabel('e_k'); title('Error Along Solution Branch')
-
 
 %%
 x0 = 0; xn = 1;
@@ -196,6 +152,118 @@ u0 = zeros(m,1);
 rStep = .01;
 %perform natural parameter continuation
 [UsNat, rsNat, nnNat, diffNat] = natCont(0, 3.6, u0, residualFunc, residualJacob, rStep);
+
+%%
+hs = 2.^-(2:7);
+sStep = 0.01;  maxIter = 100000;
+figure;
+set(axes, yscale='log')
+hold on
+for i = 1:length(hs)
+
+    h = hs(i);
+    xMesh = (0:h:1)';
+    m   = numel(xMesh) - 2;
+    mid = round(0.5/h);                       % midpoint is a grid point
+
+    Fres = @(z) [0; z(1:end-2)] - 2*z(1:end-1) + [z(2:end-1); 0] + h^2*z(end)*exp(z(1:end-1));
+
+    e = ones(m-1,1);
+    Fjac = @(z) [diag(-2 + h^2*z(end)*exp(z(1:end-1))) + diag(e,-1) + diag(e,1), h^2.*exp(z(1:end-1))];
+
+    [Uss, rs] = pseudoArcContNonSym(0, zeros(m,1), Fres, Fjac, sStep, maxIter, 10);
+    Uss = [zeros(1,length(rs));Uss;zeros(1,length(rs))];
+    uInf = max(Uss);
+    [~, maxInd] =  max(rs);
+    as = acosh(exp(uInf/2));
+    uSols = NaN(size(Uss));
+    infError = zeros(length(rs),1);
+    for j = 1:length(rs)
+        uSols(:,j) = 2*log(cosh(as(j))./cosh(as(j)*(1-2.*xMesh)));
+        err = (uSols(:,j) - Uss(:,j));
+        infError(j) = max(abs(err));
+    end
+    plot(uInf(2:end), infError(2:end), LineWidth=2, Color = '#3d7a99')
+end
+
+
+
+
+
+
+xline(uInf(maxInd), '--', LineWidth=2, Color = '#1a6321')
+xlabel('||u||_\infty'); ylabel('e_k'); title('Error Along Solution Branch')
+%%
+uInfTargets = [0.5 1.18 3];
+hs = 2.^-(2:7);
+errAll = NaN(length(uInfTargets), length(hs));
+targetInds = NaN(length(hs), length(uInfTargets));
+sStep = 0.01;  maxIter = 10000;
+
+figure; 
+
+
+ax = subplot(2,1,1); hold(ax,'on');
+ax.YScale = 'log';
+cols = [
+    0.20 0.34 0.48;  % muted navy blue
+    0.29 0.47 0.59;  % slate blue
+    0.39 0.58 0.65;  % dusty blue
+    0.43 0.64 0.58;  % muted teal
+    0.40 0.62 0.45;  % sage green
+    0.57 0.68 0.38   % muted olive green
+];
+
+rose = [190 112 125]/255;    
+sage = [115 145 125]/255;   
+gold = [205 160 90]/255;    
+colors = {rose sage gold};
+
+for i = 1:numel(hs)
+    h = hs(i);
+    xMesh = (0:h:1)';
+    xInt  = xMesh(2:end-1);                 % interior points only
+    m     = numel(xInt);
+
+    Fres = @(z) [0; z(1:end-2)] - 2*z(1:end-1) + [z(2:end-1); 0] ...
+                + h^2*z(end)*exp(z(1:end-1));
+    e = ones(m-1,1);
+    Fjac = @(z) [diag(-2 + h^2*z(end)*exp(z(1:end-1))) + diag(e,-1) + diag(e,1), ...
+                 h^2.*exp(z(1:end-1))];
+
+    [Uss, rs, bifPoint] = pseudoArcContNonSym(0, zeros(m,1), Fres, Fjac, sStep, maxIter, 50);
+
+    uInf = max(Uss, [], 1);                 % 1-by-N, peak of each solution
+    as   = acosh(exp(uInf/2));              % alpha matched at the peak
+
+    % analytic profiles, vectorized: (m x 1) with (1 x N) -> m x N
+    uSols    = 2*log( cosh(as) ./ cosh(as.*(1 - 2*xInt)) );
+    infError = max(abs(uSols - Uss), [], 1);
+
+    plot(ax, uInf(2:end), infError(2:end), 'LineWidth', 2, ...
+         'Color', cols(i,:), 'DisplayName', sprintf('h = 2^{%d}', log2(h)));
+    for j = 1:length(uInfTargets)
+        T = uInfTargets(j);  
+        targetInds(i,j) = find(uInf(2:end-1) < T & uInf(3:end) >= T);
+        plot(uInf(targetInds(i,j)), infError(targetInds(i,j)), '.', MarkerSize=20, HandleVisibility='off', Color = colors{j})
+        errAll(i,j) = infError(targetInds(i,j));
+    end
+    
+end
+[~, maxInd] =  max(rs);
+xline(uInf(maxInd), '--', LineWidth=2, Color = 'k', DisplayName='fold')
+xlabel('||u||_\infty'); ylabel('e_k'); legend; title('Error Along Solution Branch')
+xlim([0 6.6])
+
+subplot(2,1,2)
+loglog(hs, errAll(:,1), '-o', Color = colors{1}, LineWidth = 2, DisplayName = '||u||_\infty = 0.5(Lower Branch)')
+hold on
+loglog(hs, errAll(:,2), '-o', Color = colors{2}, LineWidth = 2, DisplayName = '||u||_\infty = 1.18(Fold)')
+loglog(hs, errAll(:,3), '-o', Color = colors{3}, LineWidth = 2, DisplayName = '||u||_\infty = 3(Upper branch)')
+loglog(hs, hs.^2, 'k--', LineWidth = 2, DisplayName='2nd-Order Reference')
+xlabel('h'); ylabel('e_k'); legend; title('Order of Convergence')
+
+
 %%
 condNumberNat = NaN(1, length(rsNat));
 rTarg = .5:.5:3.5;
