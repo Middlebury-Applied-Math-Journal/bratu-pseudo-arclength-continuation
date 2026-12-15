@@ -14,51 +14,20 @@ Bratu-Pseudo-Arclength-Continuation/
 │
 ├── README.md
 │
-├── Main/
-│   ├── main.m
-│   └── [additional main scripts]
-│
-├── Continuation/
-│   ├── pseudoArcContNonSym.m
-│   ├── natCont.m
-│   └── [additional continuation functions]
-│
-├── Analysis/
-│   ├── [stability analysis scripts]
-│   ├── [error analysis scripts]
-│   └── [refinement study scripts]
-│
+├── Expirements_and_Validations/
+│   Contains all experiments ran to generate figures and validate methods.
+    PACerror.m performs expirements regarding error analysis of the continuation methods.
+    generateUexact.m is the code for plotting and validating the analytical solutions to the Bratu Problem, used to generate Figure 1 in the Journal Article
+    pacExpirements.m is the code for performing any validation of the continuation methods, including the code to generate the bifurcation diagrams, and stability plot.
 ├── Figures/
-│   └── [generated figures]
-│
-└── Functions/
-    ├── residualFunc.m
-    ├── residualJacob.m
-    └── [additional supporting functions]
+│   Contains all figures in final write-ip
+├── Article/
+│   Contains a final pdf of the journal article
+├── bio/
+│   Contains everything needed for bio, including text and photo.
+└── src/
+|    Includes all function files, such as PAC, NC, Newtons
 ```
-
-*Note: Replace the example directory and file names above with the actual organization of your repository.*
-
-## Instructions for Running the Code
-
-The code was developed and tested using MATLAB [version].
-
-### Requirements
-- MATLAB [version or newer].
-- Required toolboxes: [list toolboxes, or state "None"].
-
-### Running the Code
-1. Clone or download this repository.
-2. Open MATLAB and set the repository directory as the current working directory.
-3. Add the repository and its subdirectories to the MATLAB path:
-   ```matlab
-   addpath(genpath(pwd))
-   ```
-4. Navigate to the `Main` directory and run:
-   ```matlab
-   main
-   ```
-5. Additional scripts for stability, error, and refinement analyses can be found in the corresponding directories.
 
 ## Attribution and AI Disclosure
 
