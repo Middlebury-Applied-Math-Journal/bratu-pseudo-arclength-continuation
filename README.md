@@ -19,6 +19,7 @@ Bratu-Pseudo-Arclength-Continuation/
     PACerror.m performs expirements regarding error analysis of the continuation methods.
     generateUexact.m is the code for plotting and validating the analytical solutions to the Bratu Problem, used to generate Figure 1 in the Journal Article
     pacExpirements.m is the code for performing any validation of the continuation methods, including the code to generate the bifurcation diagrams, and stability plot.
+    testNatCont.m tests and validates the NatCont function, and is used to generate Figure 2
 ├── Figures/
 │   Contains all figures in final write-ip
 ├── Article/
