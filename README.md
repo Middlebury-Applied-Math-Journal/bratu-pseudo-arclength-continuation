@@ -34,20 +34,13 @@ Bratu-Pseudo-Arclength-Continuation/
 
 ### AI Tool Usage (Code and Article)
 
-**Code:** [Describe any generative AI tools used in developing or modifying the code, including the specific functions involved and how the generated output was verified.]
+**Code:** ChatGPT was used primarily to generate color maps to increase the aesthetics of figures 1,4,6, and 7. Additionally, ChatGPT was used for trouble shooting bugs when making the original PAC function file. Any recommendations from AI were then verified when the file produced the known bifurcation diagram of the Bratu Problem.  
 
-**Article:** [Describe any generative AI tools used in preparing the written article, including proofreading, editing, or mathematical explanations.]
+**Article:** ChatGPT was used to help generate Latex to make Table 1, as I was mostly unfamiliar with how to do so. Additionally, ChatGPT was used in the synthesis of sources, primarily at the beginning of the semester, when advanced research journals didn't communicate ideas in a clear enough way for me. As the semester progressed and I became more familiar with continuation, I stopped using ChatGPT to help understand steps in papers.
 
-**Figures:** [Describe any generative AI tools used to generate or modify figures, diagrams, or other visual materials.]
-
-If no generative AI tools were used for a particular component, explicitly state:
-"No generative AI tools were used in this component of the project."
+**Figures:** Other than generating color schemes, no AI was used in the production of figures for this article.
 
 ### Existing Repositories and Code Resources
-
-[List any external repositories, tutorials, or code resources used in developing this project. For each source, identify the specific functions or files utilized and explain how they were adapted.]
-
-If no external repositories or code resources were used, state:
 
 "All code was written from scratch using standard MATLAB functionality and documentation. No external code repositories or tutorials were utilized."
 
